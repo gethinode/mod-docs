@@ -228,7 +228,7 @@ This allows embedding localhost sites during development while maintaining secur
 
 ### Hugo security configuration
 
-When the build checks a remote preview URL, it tries HEAD first and retries with GET only when the HEAD request returns an error, such as Hugo rejecting that method. Hugo's default security policy only allows `GET` and `POST` methods, so allowing HEAD avoids the retry. Add the following to your site's `config/_default/hugo.toml`:
+From mod-blocks v2.17.10, the build tries HEAD first when it checks a remote preview URL. If HEAD returns an error or no resource, the build retries with GET. Hugo's default security policy allows only `GET` and `POST`. To allow HEAD as well, add the following to your site's `config/_default/hugo.toml`:
 
 ```toml
 [security]
@@ -241,7 +241,7 @@ When the build checks a remote preview URL, it tries HEAD first and retries with
 
 ### Embedding restrictions
 
-Many websites prevent iframe embedding using `X-Frame-Options` or `Content-Security-Policy` response headers. When this site's base URL has a host and the block has not already selected its fallback, Hugo checks each target URL. For URLs with a host, it requests response headers, trying HEAD and then GET when HEAD returns an error, and compares the target's framing policy with this site's configured origin. Site-relative URLs are resolved against the base URL and skip the remote header request. After a successful header check, or a warning when the request fails, Hugo checks the URL against this site's published `frame-src` policy, when one exists. The block shows its fallback when either policy refuses framing. The table describes target response headers when they are available:
+Many websites restrict iframe embedding with `X-Frame-Options` or `Content-Security-Policy` response headers. When this site's base URL has a host and the preview is still eligible to render live, Hugo checks each target URL. For a remote target, a successful HEAD ends the header lookup. If HEAD fails or returns no resource, as it can with `404 Not Found`, Hugo requests the headers with GET. Hugo compares any returned framing policy with this site's configured origin. Site-relative URLs are resolved against the base URL and skip the remote header request. If the target policy permits framing or the headers are unavailable, Hugo still checks the site's published `frame-src` policy, when present. The block shows its fallback when either policy refuses framing. The table describes target response headers when they are available:
 
 | Response header | Build-time action |
 | --- | --- |
@@ -253,7 +253,7 @@ Many websites prevent iframe embedding using `X-Frame-Options` or `Content-Secur
 
 When the target's CSP declares `frame-ancestors`, Hugo ignores its `X-Frame-Options` header.
 
-When the header request fails, Hugo warns that it could not verify embedding restrictions and continues to the `frame-src` check; that check may still select the fallback. A HEAD answer of 404 Not Found is not an error to Hugo, so the build does not retry with GET; it warns that the request failed with `<nil>`. In either case the build cannot see the target's headers: unless the `frame-src` check selects the fallback, the block renders live, and only the runtime `load_timeout` and `ready_message` handling remains. Use `show_fallback: true` when you know embedding will fail.
+If GET fails or returns no resource, Hugo warns that it could not verify the target's embedding restrictions and reports the reason. The site's `frame-src` check can still select the fallback. When the site permits framing, the block attempts a live preview and the runtime `load_timeout` and `ready_message` settings still apply. Use `show_fallback: true` when you know embedding will fail.
 
 **Best practices:**
 
