@@ -273,7 +273,7 @@ Device dimensions use **logical pixels** (CSS pixels), which is what browsers an
 | Tablet | 820 × 1180px | ~9:13 | @2× (iPad 10th gen / iPad Air M2) |
 | Mobile | 402 × 874px | 9:19.5 | @3× (iPhone 17 Pro, 460 ppi) |
 
-These presets size the preview frame in CSS pixels. A border can leave the embedded page with a slightly smaller viewport. Use the presets to check width-based breakpoints. The DPR values describe the reference devices. Switching presets does not configure the browser’s DPR, touch input, pointer type, or hover capability.
+These presets set the preview frame’s CSS dimensions. Use the presets to check width-based breakpoints. If you need the exact viewport, select the embedded page’s frame in the browser console and read `window.innerWidth` and `window.innerHeight`. The DPR values in the table describe the reference devices. DPR, touch input, pointer type, and hover capability depend on the active browser configuration.
 
 Check touch controls and resolution-dependent assets on a physical device or in browser device emulation with the required settings. For a second desktop check of an intentionally public page, open its URL in a [fresh Cloudbrowser session](https://cloudbrowser.tv/browser-sandbox) and resize the browser window. This gives the reviewer a separate browser profile for the layout check.
 
